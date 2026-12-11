@@ -1,16 +1,16 @@
 # Security and reliability review
 
 This review covers the kiosk's code as it ran in production before this version, and what
-this repository changes. **Status matters:** "Fixed in code" means the fix exists and is
-tested here. It is not protecting the real system until it is deployed (see
-[DEPLOYMENT.md](DEPLOYMENT.md)).
+this repository changes. **Deployment status:** the hardened backend and front-end were deployed to the real system
+after this review. Live checks confirmed that requests without a valid key get no data, and that
+the kiosk key cannot read shift history.
 
 ## Findings
 
 | # | Issue in the original version | Risk | Status |
 |---|---|---|---|
-| 1 | The Apps Script web app accepted requests from anyone. GET returned every volunteer name and every shift. POST could add, edit and delete shifts and volunteers. No key or login was checked. | Critical | Fixed in code: every request needs a key checked by the server, with two roles (kiosk and admin). GET returns no data. **Not yet deployed.** |
-| 2 | The web app URL was written into the public front-end code and is in the Git history. | High | The URL can't be removed from history. Once #1 is deployed, the URL alone grants nothing. |
+| 1 | The Apps Script web app accepted requests from anyone. GET returned every volunteer name and every shift. POST could add, edit and delete shifts and volunteers. No key or login was checked. | Critical | Fixed in code: every request needs a key checked by the server, with two roles (kiosk and admin). GET returns no data. Deployed and verified on the live system. |
+| 2 | The web app URL was written into the public front-end code and is in the Git history. | High | The URL can't be removed from history. With #1 deployed, the URL alone grants nothing. |
 | 3 | Unlock and admin passwords were checked in the browser. The defaults and a "master" password were in public code, only lightly scrambled. | High | Removed. Kiosk and admin keys are now verified by the server and stored in Script Properties, not in code. |
 | 4 | A Settings screen could display the current passwords. Passwords were saved per device in `localStorage`. | Medium | Removed. Keys are changed in Script Properties. The admin key is held in memory only, never saved. |
 | 5 | HTML escaping did not escape quotes, and some fields (times, hours) were not escaped at all. Combined with #1, anyone could store a name that ran script in the kiosk (stored XSS). | High | Fixed: complete escaping everywhere, plus server-side name validation. A Content-Security-Policy blocks inline scripts. |
