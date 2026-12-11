@@ -1,4 +1,4 @@
-/* === ICNA Relief Volunteer Kiosk — Modern UI === */
+/* === Community Relief Volunteer Kiosk — Modern UI === */
 /* Designer: Najibullah Masoud */
 
 /* === RESET & BASE === */
@@ -1088,9 +1088,6 @@ body.main-active #screen-main .app-footer {
         min-width: 100%;
     }
 
-    .settings-form {
-        flex-direction: column;
-    }
 
     .manage-add-form {
         flex-direction: column;
@@ -2037,25 +2034,8 @@ body.main-active #screen-main .app-footer {
     margin-bottom: 0.8rem;
 }
 
-.settings-form {
-    display: flex;
-    gap: 0.8rem;
-    align-items: flex-end;
-}
 
-.settings-input {
-    flex: 1;
-    padding: 0.75rem 1rem;
-    font-size: 1rem;
-    border: 1.5px solid var(--slate-200);
-    border-radius: var(--radius-sm);
-    outline: none;
-    transition: border-color 0.2s;
-}
 
-.settings-input:focus {
-    border-color: var(--green-600);
-}
 
 .settings-saved {
     font-size: 0.88rem;
@@ -2064,38 +2044,67 @@ body.main-active #screen-main .app-footer {
     margin-top: 0.6rem;
 }
 
-.settings-current-pw {
-    font-size: 0.92rem;
-    color: var(--slate-600);
-    line-height: 2;
-}
 
-.btn-show-pw {
-    background: none;
-    border: none;
-    color: var(--green-700);
-    font-size: 0.82rem;
-    font-weight: 600;
-    cursor: pointer;
-    padding: 0.2rem 0.5rem;
-    margin-left: 0.5rem;
-    border-radius: 4px;
-}
 
-.btn-show-pw:active {
-    background: var(--green-50);
-}
 
-/* === HIDDEN WATERMARK === */
-body::after {
-    content: "Developed by Najibullah Masoud";
+
+
+/* === DEMO BANNER (only visible when body.demo is set by demo mode) === */
+:root { --demo-banner-h: 44px; }
+
+#demo-banner { display: none; }
+
+body.demo { padding-top: var(--demo-banner-h); }
+
+body.demo #demo-banner {
+    display: flex;
     position: fixed;
-    bottom: -9999px;
-    left: -9999px;
-    font-size: 0;
-    color: transparent;
-    pointer-events: none;
-    opacity: 0;
-    z-index: -1;
-    visibility: hidden;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: var(--demo-banner-h);
+    z-index: 2000;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    padding: 0 0.6rem;
+    overflow: hidden;
+    background: #fef3c7;
+    color: #78350f;
+    border-bottom: 2px solid var(--amber-500);
+    font-size: 0.78rem;
+    font-weight: 600;
+    line-height: 1.2;
+    text-align: center;
 }
+
+#demo-banner button {
+    flex-shrink: 0;
+    border: 1.5px solid #b45309;
+    background: #ffffff;
+    color: #78350f;
+    border-radius: 8px;
+    padding: 0.25rem 0.6rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+body.demo .screen {
+    top: var(--demo-banner-h);
+    height: calc(100vh - var(--demo-banner-h));
+    height: calc(100dvh - var(--demo-banner-h));
+}
+
+body.demo.main-active #screen-main {
+    min-height: calc(100dvh - var(--demo-banner-h));
+}
+
+/* Short windows: let a screen scroll instead of hiding buttons below the fold */
+.screen { overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.screen > .action-container,
+.screen > .confirmation-container { flex: 1 0 auto; }
+
+/* Settings buttons stack on narrow screens */
+.settings-section .btn { margin-top: 0.4rem; }
+.list-error { color: var(--slate-600); }

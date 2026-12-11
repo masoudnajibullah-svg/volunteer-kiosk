@@ -6,12 +6,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="ICNA Volunteers">
+    <meta name="apple-mobile-web-app-title" content="Volunteer Kiosk">
     <title>ICNA Relief — Volunteer Clock In/Out</title>
-    <link rel="stylesheet" href="css/styles.css?v=6">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com; form-action 'none'; base-uri 'none'; object-src 'none'">
+    <link rel="stylesheet" href="css/styles.css?v=2">
 </head>
 <body>
-    <!-- UNLOCK SCREEN -->
+    <div id="demo-banner" role="note">
+        <span>DEMO — fictional volunteers, stored only in this browser. No passwords needed.</span>
+        <button id="demo-reset" type="button">Reset demo</button>
+    </div>
+    <!-- DEVICE SETUP SCREEN (production only: shown once per kiosk device) -->
     <div id="screen-unlock" class="screen active">
         <div class="unlock-decoration" aria-hidden="true">
             <div class="circle"></div>
@@ -27,16 +32,16 @@
 
         <div class="action-container">
             <div class="unlock-icon" aria-hidden="true">🔒</div>
-            <h2 class="action-name">Kiosk is Locked</h2>
-            <p class="action-status">Staff only — type the daily password below, then tap Unlock</p>
+            <h2 class="action-name">Set Up This Kiosk</h2>
+            <p class="action-status">Staff only — type the kiosk key once. It is checked by the server and saved on this device.</p>
 
             <div class="admin-login-form">
-                <input type="password" id="unlock-password" class="admin-password-input" placeholder="Type password here" aria-label="Unlock password">
-                <p id="unlock-password-error" class="password-error" style="display:none;">❌ Wrong password — please try again</p>
+                <input type="password" id="device-key" class="admin-password-input" placeholder="Type kiosk key here" aria-label="Kiosk key" autocomplete="off">
+                <p id="device-key-error" class="password-error" role="alert" style="display:none;"></p>
             </div>
 
             <div class="action-buttons">
-                <button id="btn-unlock" class="btn btn-large btn-primary" aria-label="Unlock">Unlock Kiosk</button>
+                <button id="btn-save-device-key" class="btn btn-large btn-primary">Save and Start</button>
             </div>
         </div>
     </div>
@@ -132,11 +137,11 @@
 
         <div class="action-container">
             <h2 class="action-name">Admin Area</h2>
-            <p class="action-status">This area is for staff only. Enter the admin password to continue.</p>
+            <p class="action-status">This area is for staff only. Enter the admin key to continue.</p>
 
             <div class="admin-login-form">
-                <input type="password" id="admin-password" class="admin-password-input" placeholder="Type admin password here" aria-label="Admin password">
-                <p id="admin-password-error" class="password-error" style="display:none;">❌ Wrong password — please try again</p>
+                <input type="password" id="admin-password" class="admin-password-input" placeholder="Type admin key here" aria-label="Admin key" autocomplete="off">
+                <p id="admin-password-error" class="password-error" role="alert" style="display:none;"></p>
             </div>
 
             <div class="action-buttons">
@@ -278,6 +283,7 @@
                                 <h4 id="day-detail-title"></h4>
                                 <button id="btn-close-day-detail" class="btn btn-small btn-secondary" aria-label="Close">✕ Close</button>
                             </div>
+                            <p id="day-detail-status" class="settings-saved" role="status"></p>
                             <div id="day-detail-records" class="day-detail-records"></div>
                             <div class="day-detail-add">
                                 <h5>➕ Add a New Shift for This Day</h5>
@@ -393,44 +399,25 @@
 
             <!-- Settings -->
             <div id="tab-settings" class="tab-content" role="tabpanel">
-                <h3>⚙️ Settings &amp; Passwords</h3>
+                <h3>⚙️ Settings</h3>
 
                 <div class="help-box">
                     <span class="help-box-icon">ℹ️</span>
-                    <span class="help-box-text">Here you can change the two passwords. The <strong>unlock password</strong> is what staff types each morning to open the kiosk for volunteers. The <strong>admin password</strong> is what opens this admin area. Type a new password and tap <strong>Save</strong>.</span>
+                    <span class="help-box-text">The kiosk key and the admin key are checked by the server, not by this screen. To change them, an administrator updates them in Google Apps Script (see the project's deployment guide).</span>
                 </div>
 
                 <div class="settings-section">
-                    <h4>Change the Daily Unlock Password</h4>
-                    <p class="settings-description">This is the password staff types each morning to open the kiosk for volunteers.</p>
-                    <div class="settings-form">
-                        <input type="password" id="settings-new-unlock" class="settings-input" placeholder="Type new unlock password" aria-label="New unlock password">
-                        <button id="btn-save-unlock-pw" class="btn btn-medium btn-primary" aria-label="Save unlock password">Save</button>
-                    </div>
-                    <p id="unlock-pw-saved" class="settings-saved" style="display:none;">✅ Unlock password updated.</p>
-                </div>
-
-                <div class="settings-section">
-                    <h4>Change the Admin Password</h4>
-                    <p class="settings-description">This is the password used to enter this admin area.</p>
-                    <div class="settings-form">
-                        <input type="password" id="settings-new-admin" class="settings-input" placeholder="Type new admin password" aria-label="New admin password">
-                        <button id="btn-save-admin-pw" class="btn btn-medium btn-primary" aria-label="Save admin password">Save</button>
-                    </div>
-                    <p id="admin-pw-saved" class="settings-saved" style="display:none;">✅ Admin password updated.</p>
-                </div>
-
-                <div class="settings-section">
-                    <h4>View Current Passwords</h4>
-                    <div class="settings-current-pw">
-                        <p><strong>Unlock password:</strong> <span id="display-unlock-pw">••••</span> <button id="btn-show-unlock-pw" class="btn-show-pw" aria-label="Show password">Show</button></p>
-                        <p><strong>Admin password:</strong> <span id="display-admin-pw">••••</span> <button id="btn-show-admin-pw" class="btn-show-pw" aria-label="Show password">Show</button></p>
-                    </div>
+                    <h4>This Device</h4>
+                    <p class="settings-description" id="settings-device-status"></p>
+                    <button id="btn-forget-device" class="btn btn-medium btn-danger" type="button">Remove Kiosk Key From This Device</button>
+                    <button id="btn-settings-reset-demo" class="btn btn-medium btn-secondary" type="button">Reset Demo Data</button>
                 </div>
             </div>
         </div>
     </div>
 
-    <script src="js/app.js?v=6"></script>
+    <script src="js/config.js?v=2"></script>
+    <script src="js/api.js?v=2"></script>
+    <script src="js/app.js?v=2"></script>
 </body>
 </html>
